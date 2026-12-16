@@ -258,6 +258,17 @@ pub(crate) struct Find {
     pub(crate) error: Option<String>,
 }
 
+/// Who has libcosmic's nav state switched off. See [`App::sync_nav`].
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+enum NavState {
+    /// Nobody, or the user, collapsing the sidebar: theirs to keep.
+    #[default]
+    User,
+    /// [`App::sync_nav`], because the outline is off. Switched back on when
+    /// the outline returns.
+    Hidden,
+}
+
 /// What the sidebar is showing.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Sidebar {
@@ -325,6 +336,9 @@ pub struct App {
     find: Option<Find>,
     nav: nav_bar::Model,
     error: Option<String>,
+    /// The context drawer's page. Kept after the drawer closes, so that it
+    /// slides out with its page; whether it is open is libcosmic's
+    /// `core.show_context()`.
     context: Option<ContextPage>,
     /// What the unsaved-changes dialog is asking about.
     pending: Option<Pending>,
@@ -349,6 +363,7 @@ pub struct App {
     recovered: Vec<Offered>,
     /// The offer was put off until the next launch.
     recovery_later: bool,
+    nav_state: NavState,
 }
 
 impl App {
@@ -671,6 +686,29 @@ impl App {
             all = all.with(search::decorations(&find.hits, find.current).all().to_vec());
         }
         all
+    }
+
+    /// Keeps libcosmic's nav state in step with the outline.
+    ///
+    /// libcosmic b3ce212 lays out and pads the nav slot whenever its own nav
+    /// state is on, even while `nav_model` is `None`: with the outline off,
+    /// an empty 16px gutter left of the page. So the state goes off with the
+    /// outline and back on with it, but only when this turned it off: a
+    /// sidebar the user collapsed stays collapsed. A condensed window is left
+    /// alone on the way back, because an open nav there covers the page;
+    /// [`cosmic::Application::on_window_resize`] finishes it once the window
+    /// is wide again, and also catches a window that was condensed when the
+    /// outline went off.
+    fn sync_nav(&mut self) {
+        if !self.config.outline {
+            if self.core.nav_bar_active() {
+                self.core.nav_bar_set_toggled(false);
+                self.nav_state = NavState::Hidden;
+            }
+        } else if self.nav_state == NavState::Hidden && !self.core.is_condensed() {
+            self.nav_state = NavState::User;
+            self.core.nav_bar_set_toggled(true);
+        }
     }
 
     fn rebuild_nav(&mut self) {
@@ -1020,7 +1058,9 @@ impl cosmic::Application for App {
                 })
                 .collect(),
             recovery_later: false,
+            nav_state: NavState::User,
         };
+        app.sync_nav();
         app.reload_speller();
         app.refresh();
 
@@ -1091,6 +1131,10 @@ impl cosmic::Application for App {
         self.config.outline.then_some(&self.nav)
     }
 
+    fn on_window_resize(&mut self, _id: cosmic::iced::window::Id, _width: f32, _height: f32) {
+        self.sync_nav();
+    }
+
     /// The header bar's close button.
     ///
     /// libcosmic closes the window unless this returns a message, so it always
@@ -1128,21 +1172,21 @@ impl cosmic::Application for App {
         }
     }
 
-    fn context_drawer(&self) -> Option<cosmic::app::context_drawer::ContextDrawer<'_, Message>> {
-        let page = self.context?;
-        Some(
-            cosmic::app::context_drawer::context_drawer(
-                match page {
-                    ContextPage::Settings => self.settings_page(),
-                    ContextPage::Shortcuts => self.shortcuts_page(),
-                    ContextPage::Statistics => self.statistics_page(),
-                    ContextPage::Recent => self.recent_page(),
-                    ContextPage::About => Self::about_page(),
-                },
-                Message::CloseContext,
-            )
-            .title(page.title()),
+    fn context_drawer(&self) -> widget::ContextDrawer<'_, Message> {
+        let Some(page) = self.context else {
+            return widget::context_drawer_disabled();
+        };
+        widget::context_drawer(
+            match page {
+                ContextPage::Settings => self.settings_page(),
+                ContextPage::Shortcuts => self.shortcuts_page(),
+                ContextPage::Statistics => self.statistics_page(),
+                ContextPage::Recent => self.recent_page(),
+                ContextPage::About => Self::about_page(),
+            },
+            Message::CloseContext,
         )
+        .title(page.title())
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
@@ -1685,6 +1729,7 @@ impl cosmic::Application for App {
 
             Message::ToggleOutline => {
                 self.config.outline = !self.config.outline;
+                self.sync_nav();
                 self.write_config();
             }
             Message::GoToHeading(index) => {
@@ -1698,12 +1743,9 @@ impl cosmic::Application for App {
 
             Message::OpenContext(page) => {
                 self.context = Some(page);
-                self.core.window.show_context = true;
+                self.core.set_show_context(true);
             }
-            Message::CloseContext => {
-                self.context = None;
-                self.core.window.show_context = false;
-            }
+            Message::CloseContext => self.core.set_show_context(false),
             Message::SetTextSize(size) => {
                 self.config.text_size = size.clamp(
                     crate::config::MINIMUM_TEXT_SIZE,
@@ -1738,6 +1780,7 @@ impl cosmic::Application for App {
                 let stopped = self.config.autosave && !config.autosave;
                 self.persisted = config.clone();
                 self.config = config;
+                self.sync_nav();
                 if stopped {
                     self.forget_all();
                 }
@@ -1795,6 +1838,7 @@ impl cosmic::Application for App {
                 self.project = Some(Project::open(path));
                 self.sidebar = Sidebar::Project;
                 self.config.outline = true;
+                self.sync_nav();
                 self.write_config();
                 self.rebuild_nav();
             }
@@ -1840,6 +1884,7 @@ impl cosmic::Application for App {
                 });
                 self.sidebar = Sidebar::Results;
                 self.config.outline = true;
+                self.sync_nav();
                 self.rebuild_nav();
                 // Off the UI thread: a folder of any size is a lot of file
                 // reads, and a frozen window is not a search.
@@ -2817,5 +2862,37 @@ mod tests {
         assert_eq!(app.doc().path.as_deref(), Some(path.as_path()));
         assert_eq!(app.doc().format, Format::Html);
         assert!(!app.doc().dirty);
+    }
+
+    /// libcosmic pads its nav slot whenever its own nav state is on, so that
+    /// state follows the outline. A sidebar the user collapsed stays
+    /// collapsed when the outline is hidden and shown again.
+    #[test]
+    fn the_nav_state_follows_the_outline_and_keeps_a_collapse() {
+        let mut app = app();
+        app.config.outline = false;
+        app.sync_nav();
+        assert!(!app.core.nav_bar_active());
+
+        let _ = app.update(Message::ToggleOutline);
+        assert!(app.config.outline);
+        assert!(app.core.nav_bar_active());
+
+        app.core.nav_bar_toggle();
+        let _ = app.update(Message::ToggleOutline);
+        let _ = app.update(Message::ToggleOutline);
+        assert!(app.config.outline);
+        assert!(!app.core.nav_bar_active());
+    }
+
+    /// libcosmic still asks for the drawer while it slides out, and a
+    /// disabled one there would draw nothing in place of the window.
+    #[test]
+    fn a_closing_context_drawer_keeps_its_page() {
+        let mut app = app();
+        let _ = app.update(Message::OpenContext(ContextPage::About));
+        let _ = app.update(Message::CloseContext);
+        assert!(!app.core.show_context());
+        assert!(app.context_drawer().is_enabled());
     }
 }

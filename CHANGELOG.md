@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Built on pdf-writer 0.16 for printing.
+
 ## [2.1.6] - 2026-11-28
 
 ### Changed
