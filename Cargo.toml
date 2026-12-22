@@ -37,7 +37,7 @@ i18n-embed-fl = "0.10"
 rust-embed = "8.14"
 open = "5.4"
 thiserror = "2"
-tokio = { version = "1.54", features = ["fs", "io-util", "process", "rt"] }
+tokio = { version = "1.55", features = ["fs", "io-util", "process", "rt"] }
 pdf-writer = "0.16.0"
 swash = "0.2"
 # The print portal. Used only for this app's own portal call, never handed to
@@ -67,7 +67,7 @@ name = "magnetar-pencil"
 path = "src/main.rs"
 
 [dev-dependencies]
-tokio = { version = "1.54", features = ["fs", "macros", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "1.55", features = ["fs", "macros", "rt-multi-thread", "sync", "time"] }
 # For tests/handover.rs: a stand-in for the running window on a private
 # session bus, and the scratch directories it and the bus live in. zbus is
 # already in the graph through libcosmic.
