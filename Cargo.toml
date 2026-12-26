@@ -7,7 +7,7 @@ edition = "2024"
 license = "GPL-3.0-only"
 description = "Pencil — a rich text editor for the COSMIC desktop"
 repository = "https://github.com/Magnetar-OS/pencil"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 # Not on crates.io: this application links the Nib widget, a git dependency, and
 # the registry refuses any crate that carries one. Pencil ships as a
 # distribution package, not as a crate.
@@ -24,13 +24,13 @@ publish = false
 # from git and the model from the registry would have two `cosmic-ext-nib-model`
 # crates from two sources, whose `Node` types are not the same type. One source
 # or the other, and the widget decides which.
-nib = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.4", package = "cosmic-ext-nib" }
-nib-model = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.4", package = "cosmic-ext-nib-model" }
-nib-html = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.4", package = "cosmic-ext-nib-html" }
-nib-markdown = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.4", package = "cosmic-ext-nib-markdown" }
-nib-text = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.4", package = "cosmic-ext-nib-text" }
-nib-highlight = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.4", package = "cosmic-ext-nib-highlight" }
-nib-spell = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.4", package = "cosmic-ext-nib-spell" }
+nib = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.5", package = "cosmic-ext-nib" }
+nib-model = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.5", package = "cosmic-ext-nib-model" }
+nib-html = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.5", package = "cosmic-ext-nib-html" }
+nib-markdown = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.5", package = "cosmic-ext-nib-markdown" }
+nib-text = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.5", package = "cosmic-ext-nib-text" }
+nib-highlight = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.5", package = "cosmic-ext-nib-highlight" }
+nib-spell = { git = "https://github.com/Magnetar-OS/cosmic-ext-nib.git", tag = "v1.2.5", package = "cosmic-ext-nib-spell" }
 
 i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester"] }
 i18n-embed-fl = "0.10"
