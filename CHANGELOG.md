@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.1.8] - 2026-12-26
+
 ### Changed
 
 - Rebuilt against the current COSMIC libraries (libcosmic `ea55b48`).
@@ -250,7 +252,8 @@ First release.
 - An unsaved-changes guard, zoom, recent files, appearance settings and
   document statistics.
 
-[Unreleased]: https://github.com/Magnetar-OS/pencil/compare/v2.1.7...HEAD
+[Unreleased]: https://github.com/Magnetar-OS/pencil/compare/v2.1.8...HEAD
+[2.1.8]: https://github.com/Magnetar-OS/pencil/compare/v2.1.7...v2.1.8
 [2.1.7]: https://github.com/Magnetar-OS/pencil/compare/v2.1.6...v2.1.7
 [2.1.6]: https://github.com/Magnetar-OS/pencil/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/Magnetar-OS/pencil/compare/v2.1.4...v2.1.5
